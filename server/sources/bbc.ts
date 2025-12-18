@@ -24,12 +24,12 @@ export default defineSource(async () => {
   const result: HotItem[] = []
 
   // 正则表达式解析文章列表：
-  // 目标结构：<li class="bbc-t44f9r"> 下的 <h2> 标签内的 <a> 链接
+  // 目标结构：<li class="bbc-*"> 下的 <h2> 标签内的 <a> 链接
   // 解析逻辑：
-  // 1. 匹配文章列表项容器 <li class="bbc-t44f9r">
+  // 1. 匹配文章列表项容器 <li class="bbc-*">
   // 2. 非贪婪匹配到 <h2> 标签（跳过图片等无关内容）
   // 3. 捕获 <a> 标签的 href 属性（文章URL）和文本内容（标题）
-  const regex = /<li class="bbc-t44f9r">[\s\S]*?<h2[^>]*><a href="([^"]+)"[^>]*>([\s\S]+?)<\/a><\/h2>/g
+  const regex = /<li class="bbc-[^"]*">[\s\S]*?<h2[^>]*><a href="([^"]+)"[^>]*>([\s\S]+?)<\/a><\/h2>/g
 
   let match: RegExpExecArray | null
 
