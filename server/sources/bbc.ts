@@ -8,14 +8,12 @@ interface HotItem {
 export default defineSource(async () => {
   // BBC中文网中国主题页面（简体中文）
   const targetUrl = "https://www.bbc.com/zhongwen/topics/ckr7mn6r003t/simp"
-  // 增强请求头模拟真实浏览器，提高反爬通过率
+
   const headers = {
     "User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/141.0.0.0 Safari/537.36",
     "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,*/*;q=0.8",
     "Accept-Language": "zh-CN,zh;q=0.9,en;q=0.8",
     "Referer": "https://www.bbc.com/",
-    "Cache-Control": "no-cache",
-    "Pragma": "no-cache",
   }
 
   // 获取页面HTML内容
@@ -23,37 +21,39 @@ export default defineSource(async () => {
 
   const result: HotItem[] = []
 
-  // 正则表达式解析文章列表：
-  // 目标结构：<li class="bbc-*"> 下的 <h2> 标签内的 <a> 链接
-  // 解析逻辑：
-  // 1. 匹配文章列表项容器 <li class="bbc-*">
-  // 2. 非贪婪匹配到 <h2> 标签（跳过图片等无关内容）
-  // 3. 捕获 <a> 标签的 href 属性（文章URL）和文本内容（标题）
-  const regex = /<li class="bbc-[^"]*">[\s\S]*?<h2[^>]*><a href="([^"]+)"[^>]*>([\s\S]+?)<\/a><\/h2>/g
+  // 1. 使用正则提取 <script id="__NEXT_DATA__"> 标签内的 JSON 内容
+  // 匹配逻辑：找到 id="__NEXT_DATA__" 的 script 标签，捕获中间的所有字符直到 </script>
+  const jsonRegex = /<script id="__NEXT_DATA__" type="application\/json">([\s\S]*?)<\/script>/
+  const match = jsonRegex.exec(html)
 
-  let match: RegExpExecArray | null
+  if (match && match[1]) {
+    try {
+      // 2. 解析 JSON 数据
+      const rawData = JSON.parse(match[1])
 
-  // 循环匹配所有文章项（修复 no-cond-assign 警告）
-  while (true) {
-    match = regex.exec(html)
-    if (!match) break
+      // 3. 根据你提供的 JSON 结构定位文章列表
+      // 路径: props -> pageProps -> pageData -> curations -> [数组] -> summaries -> [数组]
+      const curations = rawData.props?.pageProps?.pageData?.curations || []
 
-    const [, fullItemUrl, rawTitleContent] = match
+      // 遍历所有的 curation 块（通常第一个就是主要新闻流）
+      for (const curation of curations) {
+        const summaries = curation.summaries || []
 
-    // 解析URL获取ID（使用路径作为唯一标识，与示例逻辑一致）
-    const urlObject = new URL(fullItemUrl)
-    const id = urlObject.pathname // 格式示例：/zhongwen/articles/c24lq1r208lo/simp
-
-    // 清理标题：移除HTML标签和前后空白
-    const title = rawTitleContent.replace(/<[^>]+>/g, "").trim()
-
-    // 构建响应数据（BBC移动端使用同一URL，故mobileUrl与url一致）
-    result.push({
-      id,
-      title,
-      url: fullItemUrl,
-      mobileUrl: fullItemUrl,
-    })
+        for (const item of summaries) {
+          // 确保有标题和链接
+          if (item.title && item.link) {
+            result.push({
+              id: item.id || item.link, // 优先使用 API 提供的 id
+              title: item.title,
+              url: item.link,
+              mobileUrl: item.link,
+            })
+          }
+        }
+      }
+    } catch (error) {
+      console.error("解析 BBC Next.js 数据失败:", error)
+    }
   }
 
   return result
