@@ -17,6 +17,7 @@ declare module 'glob:./sources/{_*.ts,*.ts,**/index.ts}' {
   export const gelonghui: typeof import('./sources/gelonghui')
   export const ghxi: typeof import('./sources/ghxi')
   export const github: typeof import('./sources/github')
+  export const gushichi: typeof import('./sources/gushichi')
   export const hackernews: typeof import('./sources/hackernews')
   export const hupu: typeof import('./sources/hupu')
   export const huxiu: typeof import('./sources/huxiu')

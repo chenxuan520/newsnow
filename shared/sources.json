@@ -135,6 +135,14 @@
     "color": "yellow",
     "interval": 600000
   },
+  "gushichi": {
+    "name": "每日一诗",
+    "type": "hottest",
+    "column": "tech",
+    "home": "https://www.jinrishici.com/",
+    "color": "gray",
+    "interval": 600000
+  },
   "cnblogs": {
     "name": "博客园",
     "type": "hottest",
@@ -216,33 +224,6 @@
     "home": "https://www.gelonghui.com",
     "color": "blue",
     "interval": 120000
-  },
-  "fastbull": {
-    "redirect": "fastbull-express",
-    "name": "法布财经",
-    "type": "realtime",
-    "column": "finance",
-    "home": "https://www.fastbull.cn",
-    "color": "emerald",
-    "interval": 120000,
-    "title": "快讯"
-  },
-  "fastbull-express": {
-    "name": "法布财经",
-    "type": "realtime",
-    "column": "finance",
-    "home": "https://www.fastbull.cn",
-    "color": "emerald",
-    "interval": 120000,
-    "title": "快讯"
-  },
-  "fastbull-news": {
-    "name": "法布财经",
-    "column": "finance",
-    "home": "https://www.fastbull.cn",
-    "color": "emerald",
-    "interval": 1800000,
-    "title": "头条"
   },
   "solidot": {
     "name": "Solidot",

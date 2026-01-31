@@ -135,6 +135,14 @@ export const originSources = {
     type: "hottest",
     home: "https://thehackernews.com/",
   },
+  "gushichi": {
+    name: "每日一诗",
+    type: "hottest",
+    column: "tech",
+    home: "https://www.jinrishici.com/",
+    color: "gray",
+    interval: Time.Default,
+  },
   "cnblogs": {
     name: "博客园",
     type: "hottest",
@@ -236,6 +244,7 @@ export const originSources = {
     color: "emerald",
     home: "https://www.fastbull.cn",
     column: "finance",
+    disable: true,
     sub: {
       express: {
         title: "快讯",
