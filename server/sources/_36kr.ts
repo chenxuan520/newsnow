@@ -1,22 +1,35 @@
+interface Hot36KrItem {
+  id: number
+  timestamp: string
+  title: string
+  statRead: number
+  statCollect: number
+  statPraise: number
+  statFormat: string
+  author: string
+  head_pic: string
+  url: string
+  mobileUrl: string
+}
+
 interface Res {
-  data: {
-    itemId: string
-    templateMaterial: {
-      widgetTitle: string
-    }
-  }[]
+  msg: string
+  name: string
+  title: string
+  type: string
+  update_time: string
+  total: number
+  data: Hot36KrItem[]
 }
 
 export default defineSource(async () => {
-  console.log(1234)
-  const url = `https://api.iyuns.com/api/hot36kr`
-  const res: Res = await myFetch(url)
-  return res.data.map((k) => {
-    const url = `https://www.36kr.com/p/${k.itemId}`
-    return {
-      id: `36kr-${k.itemId}`,
-      title: k.templateMaterial.widgetTitle,
-      url,
-    }
-  })
+  const api = "https://api.guiguiya.com/api/hotlist/36kr?type=hot"
+
+  const res: Res = await myFetch(api)
+
+  return res.data.map(item => ({
+    id: `36kr-${item.id}`,
+    title: item.title,
+    url: item.url, // 直接用接口给的 36kr 正文链接
+  }))
 })

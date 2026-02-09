@@ -140,7 +140,7 @@ export const originSources = {
     type: "hottest",
     column: "tech",
     home: "https://www.jinrishici.com/",
-    color: "gray",
+    color: "yellow",
     interval: Time.Default,
   },
   "cnblogs": {
