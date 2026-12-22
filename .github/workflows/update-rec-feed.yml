@@ -1,0 +1,48 @@
+name: Update NewsRec Feed Features
+
+on:
+  schedule:
+    - cron: "*/30 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-rec-feed
+  cancel-in-progress: true
+
+jobs:
+  build-feed:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Cache Hugging Face model weights
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/huggingface
+          key: hf-newsrec-v1
+
+      - name: Install inference dependencies
+        run: pip install --quiet "numpy>=1.26,<3" "onnxruntime>=1.19" "tokenizers>=0.20" "huggingface_hub>=0.26"
+
+      - name: Encode live newsnow feed with INT8 NewsEncoder
+        run: python scripts/build_rec_feed.py --origin https://news.011203.xyz --out feed_features.json
+
+      - name: Publish rolling feed_features.json to GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if ! gh release view rec-feed-latest >/dev/null 2>&1; then
+            gh release create rec-feed-latest \
+              --title "NewsRec Pre-encoded Feed (Rolling)" \
+              --notes "Auto-updated every 30 minutes by GitHub Actions using chenxuan520/NewsRec-NewsNow-v1."
+          fi
+          gh release upload rec-feed-latest feed_features.json --clobber
